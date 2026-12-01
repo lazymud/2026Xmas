@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>聖誕交換禮物秘密基地</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <!-- EmailJS SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+      background: radial-gradient(circle at top, #132a22 0%, #0b1713 55%, #070e0c 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .snow-dot {
+      position: fixed;
+      top: -12px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.45);
+      pointer-events: none;
+      z-index: 1;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translateY(-12px) translateX(0);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.7;
+      }
+      85% {
+        opacity: 0.7;
+      }
+      100% {
+        transform: translateY(105vh) translateX(18px);
+        opacity: 0;
+      }
+    }
+
+    .glass-card {
+      background: rgba(18, 38, 31, 0.84);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(251, 191, 36, 0.22);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .option-pill {
+      transition: all 0.18s ease;
+    }
+
+    .option-pill.selected {
+      background: linear-gradient(135deg, #b91c1c 0%, #991b1b 100%);
+      border-color: #fbbf24;
+      color: #fffbeb;
+      box-shadow: 0 8px 20px rgba(185, 28, 28, 0.35);
+    }
+  </style>
+</head>
+<body class="relative selection:bg-amber-400 selection:text-slate-950">
+  <!-- Decorative Snowfall Container -->
+  <div id="snowLayer" aria-hidden="true"></div>
+
+  <!-- Top Navigation & Discreet Santa Trigger -->
+  <header class="relative z-20 w-full max-w-4xl mx-auto px-4 pt-5 pb-2 flex items-center justify-between">
+    <div class="flex items-center gap-2 text-xs sm:text-sm text-amber-200/80 bg-white/5 border border-amber-300/15 px-3 py-1.5 rounded-full">
+      <span>🎄</span>
+      <span>冬季心理測驗企劃</span>
+      <span id="cloudStatusBadge" class="ml-1 inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">
+        ● 尚未連線雲端
+      </span>
+    </div>
+
+    <!-- Discreet Santa Claus Admin Entry -->
+    <button
+      id="santaTriggerBtn"
+      type="button"
+      title="秘密入口"
+      aria-label="開啟主辦人後台登入"
+      class="w-10 h-10 rounded-full flex items-center justify-center text-xl bg-white/5 hover:bg-amber-400/15 active:scale-95 border border-transparent hover:border-amber-300/30 transition cursor-pointer"
+    >
+      🎅
+    </button>
+  </header>
+
+  <!-- Toast / Inline Message Banner -->
+  <div id="toastBanner" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md hidden">
+    <div id="toastBox" class="rounded-2xl px-4 py-3 text-sm font-medium shadow-2xl border flex items-center justify-between gap-3 bg-slate-900/95 border-amber-400/40 text-amber-100">
+      <span id="toastText"></span>
+      <button id="toastCloseBtn" type="button" class="text-xs px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20">關閉</button>
+    </div>
+  </div>
+
+  <!-- Main Content Container -->
+  <main class="relative z-10 w-full max-w-2xl mx-auto px-4 py-6 sm:py-8">
+    <!-- ==================== PARTICIPANT PSYCHOLOGICAL TEST VIEW ==================== -->
+    <section id="surveySection" class="glass-card rounded-3xl p-5 sm:p-8">
+      <div class="mb-6">
+        <div class="inline-flex items-center gap-2 text-xs font-semibold tracking-wider uppercase text-amber-300 bg-amber-400/10 border border-amber-300/25 px-3 py-1 rounded-full mb-3">
+          <span>✨ 聖誕靈魂禮物測驗</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+          聖誕交換禮物秘密基地
+        </h1>
+        <p class="mt-2 text-sm sm:text-base text-emerald-100/80 leading-relaxed">
+          用 5 道直覺心理測驗，測出你的冬日送禮頻率、聚會時段與避雷筆記。抽籤全程匿名保密，主辦人也看不到配對結果！
+        </p>
+
+        <!-- Step Progress Bar -->
+        <div class="mt-5">
+          <div class="flex items-center justify-between text-xs text-emerald-200/75 mb-2">
+            <span id="stepLabel">第 1 / 5 題・聚會時空頻率</span>
+            <span id="stepPercent">20%</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-black/35 overflow-hidden border border-white/10">
+            <div id="progressBar" class="h-full w-1/5 bg-gradient-to-r from-red-600 via-amber-400 to-emerald-400 transition-all duration-300 rounded-full"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Question 1: Custom Time Slots -->
+      <div id="qStep1" class="quiz-step space-y-4">
+        <div class="p-4 rounded-2xl bg-black/25 border border-white/10">
+          <p class="text-xs text-amber-300 font-medium mb-1">心理測驗 Q1</p>
+          <h2 class="text-lg sm:text-xl font-semibold text-white">
+            當雪花落在你窗前，哪個時段最適合開啟一場溫暖的交換禮物聚會？
+          </h2>
+          <p class="text-xs text-emerald-200/70 mt-1">可複選常用時段，也可新增自訂時段。</p>
+        </div>
+
+        <div id="timeSlotList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+
+        <div class="pt-2 flex flex-col sm:flex-row gap-2">
+          <input
+            id="customTimeInput"
+            type="text"
+            placeholder="輸入自訂時段，例如：12/24 晚上 20:00"
+            class="flex-1 rounded-xl bg-black/35 border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-amber-400"
+          />
+          <button
+            id="addTimeSlotBtn"
+            type="button"
+            class="px-4 py-2.5 rounded-xl text-sm font-medium bg-emerald-700/80 hover:bg-emerald-600 text-white border border-emerald-400/30 transition cursor-pointer"
+          >
+            + 新增時段
+          </button>
+        </div>
+      </div>
+
+      <!-- Question 2: Budget Preferences -->
+      <div id="qStep2" class="quiz-step hidden space-y-4">
+        <div class="p-4 rounded-2xl bg-black/25 border border-white/10">
+          <p class="text-xs text-amber-300 font-medium mb-1">心理測驗 Q2</p>
+          <h2 class="text-lg sm:text-xl font-semibold text-white">
+            你心中的「驚喜份量」落在哪個預算區間最自在？
+          </h2>
+          <p class="text-xs text-emerald-200/70 mt-1">選擇最符合你心意的預算級距。</p>
+        </div>
+
+        <div id="budgetOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- Question 3: Gift Themes -->
+      <div id="qStep3" class="quiz-step hidden space-y-4">
+        <div class="p-4 rounded-2xl bg-black/25 border border-white/10">
+          <p class="text-xs text-amber-300 font-medium mb-1">心理測驗 Q3</p>
+          <h2 class="text-lg sm:text-xl font-semibold text-white">
+            如果能為冬夜挑一份主題禮物，哪種氛圍最打動你？
+          </h2>
+          <p class="text-xs text-emerald-200/70 mt-1">可挑選 1～2 個偏好的禮物主題。</p>
+        </div>
+
+        <div id="themeOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- Question 4: Dislikes Only (No Wish List) -->
+      <div id="qStep4" class="quiz-step hidden space-y-4">
+        <div class="p-4 rounded-2xl bg-black/25 border border-white/10">
+          <p class="text-xs text-amber-300 font-medium mb-1">心理測驗 Q4・避雷筆記</p>
+          <h2 class="text-lg sm:text-xl font-semibold text-white">
+            沒有許願清單！只告訴大家你「絕對不要」收到什麼？
+          </h2>
+          <p class="text-xs text-emerald-200/70 mt-1">保留拆禮物的驚喜，只寫出你的地雷與不想收到的物品，讓神祕人安心挑禮。</p>
+        </div>
+
+        <div>
+          <label for="dislikeInput" class="block text-sm font-medium text-rose-200 mb-1.5">
+            🚫 絕對不要 / 絕對地雷（只能寫不要什麼）
+          </label>
+          <textarea
+            id="dislikeInput"
+            rows="4"
+            placeholder="例如：不要玩偶娃娃、對花香過敏、不喝含咖啡因飲品、避免整人玩具或馬克杯..."
+            class="w-full rounded-2xl bg-black/35 border border-white/15 px-4 py-3 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-amber-400"
+          ></textarea>
+        </div>
+      </div>
+
+      <!-- Question 5: Name & Email -->
+      <div id="qStep5" class="quiz-step hidden space-y-4">
+        <div class="p-4 rounded-2xl bg-black/25 border border-white/10">
+          <p class="text-xs text-amber-300 font-medium mb-1">心理測驗 Q5・秘密信箱</p>
+          <h2 class="text-lg sm:text-xl font-semibold text-white">
+            最後一步！留下你的稱呼與收信信箱，等待神祕通知信
+          </h2>
+          <p class="text-xs text-emerald-200/70 mt-1">抽籤完成後，系統會自動寄出你的專屬送禮對象資訊。</p>
+        </div>
+
+        <div class="space-y-3.5">
+          <div>
+            <label for="participantName" class="block text-sm font-medium text-emerald-100 mb-1.5">
+              你的暱稱 / 姓名 <span class="text-rose-400">*</span>
+            </label>
+            <input
+              id="participantName"
+              type="text"
+              placeholder="例如：小鹿、阿湯"
+              class="w-full rounded-xl bg-black/35 border border-white/15 px-4 py-3 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-amber-400"
+            />
+          </div>
+          <div>
+            <label for="participantEmail" class="block text-sm font-medium text-emerald-100 mb-1.5">
+              接收通知的電子信箱 <span class="text-rose-400">*</span>
+            </label>
+            <input
+              id="participantEmail"
+              type="email"
+              placeholder="name@example.com"
+              class="w-full rounded-xl bg-black/35 border border-white/15 px-4 py-3 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-amber-400"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Completion Screen -->
+      <div id="surveyComplete" class="hidden text-center py-6 space-y-4">
+        <div class="text-5xl">🎄✨</div>
+        <h2 class="text-2xl font-bold text-white">你的聖誕禮物檔案已封印！</h2>
+        <p class="text-sm text-emerald-100/80 max-w-md mx-auto leading-relaxed">
+          感謝參與「聖誕交換禮物秘密基地」。等所有夥伴填寫完畢並啟動秘密配對後，你的專屬送禮對象將會自動寄送到你的信箱。
+        </p>
+        <div id="submittedSummaryBox" class="text-left max-w-md mx-auto p-4 rounded-2xl bg-black/30 border border-amber-300/20 text-xs sm:text-sm space-y-1.5 text-emerald-100/90"></div>
+        <div class="pt-2">
+          <button
+            id="fillAnotherBtn"
+            type="button"
+            class="px-5 py-2.5 rounded-xl text-sm font-medium bg-white/10 hover:bg-white/15 border border-white/15 text-white transition cursor-pointer"
+          >
+            重新填寫 / 幫其他人填寫
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Buttons -->
+      <div id="surveyNavButtons" class="mt-7 pt-4 border-t border-white/10 flex items-center justify-between gap-3">
+        <button
+          id="prevStepBtn"
+          type="button"
+          class="px-4 py-2.5 rounded-xl text-sm font-medium bg-white/10 hover:bg-white/15 text-slate-200 border border-white/10 transition disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
+          disabled
+        >
+          ← 上一題
+        </button>
+
+        <button
+          id="nextStepBtn"
+          type="button"
+          class="px-6 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white border border-amber-300/40 shadow-lg transition cursor-pointer"
+        >
+          下一題 →
+        </button>
+
+        <button
+          id="submitSurveyBtn"
+          type="button"
+          class="hidden px-6 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 shadow-lg transition cursor-pointer"
+        >
+          封印我的測驗結果 🎁
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== HOST ADMIN PANEL (PASSWORD PROTECTED) ==================== -->
+    <section id="adminSection" class="hidden glass-card rounded-3xl p-5 sm:p-8 space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/10">
+        <div>
+          <span class="text-xs font-semibold text-amber-300 bg-amber-400/10 border border-amber-300/25 px-2.5 py-1 rounded-full">
+            🔒 主辦人盲抽控制台
+          </span>
+          <h2 class="text-xl sm:text-2xl font-bold text-white mt-2">聖誕交換禮物後台管理</h2>
+          <p class="text-xs text-emerald-200/75 mt-0.5">
+            盲抽保護機制已啟用：系統僅將抽籤結果直接寄給各參加者信箱，後台不會顯示配對名單。
+          </p>
+        </div>
+        <button
+          id="exitAdminBtn"
+          type="button"
+          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white/10 hover:bg-white/15 border border-white/15 text-white transition cursor-pointer"
+        >
+          返回心理測驗
+        </button>
+      </div>
+
+      <!-- 1. Firebase & EmailJS Configuration (Blank by default) -->
+      <div class="p-4 sm:p-5 rounded-2xl bg-black/30 border border-white/10 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-base font-bold text-amber-300">⚙️ 雲端資料庫與自動寄信設定</h3>
+          <span class="text-[11px] text-slate-400">請手動填入你的設定值</span>
+        </div>
+
+        <div class="space-y-2">
+          <label for="firebaseConfigInput" class="block text-xs font-medium text-emerald-100">
+            Firebase Config（可貼上整段 JSON 或物件內容，或留空使用本機暫存模式）
+          </label>
+          <textarea
+            id="firebaseConfigInput"
+            rows="4"
+            placeholder='例如：&#10;{&#10;  "apiKey": "",&#10;  "authDomain": "",&#10;  "projectId": "",&#10;  "storageBucket": "",&#10;  "messagingSenderId": "",&#10;  "appId": ""&#10;}'
+            class="w-full rounded-xl bg-slate-950/80 border border-white/15 px-3.5 py-2.5 text-xs font-mono text-emerald-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
+          ></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="emailjsServiceId" class="block text-xs font-medium text-emerald-100 mb-1">
+              EmailJS Service ID
+            </label>
+            <input
+              id="emailjsServiceId"
+              type="text"
+              placeholder="輸入 Service ID"
+              class="w-full rounded-xl bg-slate-950/80 border border-white/15 px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
+            />
+          </div>
+          <div>
+            <label for="emailjsTemplateId" class="block text-xs font-medium text-emerald-100 mb-1">
+              EmailJS Template ID
+            </label>
+            <input
+              id="emailjsTemplateId"
+              type="text"
+              placeholder="輸入 Template ID"
+              class="w-full rounded-xl bg-slate-950/80 border border-white/15 px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
+            />
+          </div>
+          <div>
+            <label for="emailjsPublicKey" class="block text-xs font-medium text-emerald-100 mb-1">
+              EmailJS Public Key
+            </label>
+            <input
+              id="emailjsPublicKey"
+              type="text"
+              placeholder="輸入 Public Key"
+              class="w-full rounded-xl bg-slate-950/80 border border-white/15 px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
+            />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+          <div>
+            <label for="finalTimeInput" class="block text-xs font-medium text-amber-200 mb-1">
+              定案聚會時間（寄信帶入）
+            </label>
+            <input
+              id="finalTimeInput"
+              type="text"
+              placeholder="例如：12/12 19:30 或 12/18 19:30"
+              class="w-full rounded-xl bg-slate-950/80 border border-white/15 px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
+            />
+          </div>
+          <div>
+            <label for="finalBudgetInput" class="block text-xs font-medium text-amber-200 mb-1">
+              定案預算上限（寄信帶入）
+            </label>
+            <input
+              id="finalBudgetInput"
+              type="text"
+              placeholder="例如：NT$ 500"
+              class="w-full rounded-xl bg-slate-950/80 border border-white/15 px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
+            />
+          </div>
+          <div>
+            <label for="finalThemeInput" class="block text-xs font-medium text-amber-200 mb-1">
+              定案禮物主題（寄信帶入）
+            </label>
+            <input
+              id="finalThemeInput"
+              type="text"
+              placeholder="例如：暖心冬日小物"
+              class="w-full rounded-xl bg-slate-950/80 border border-white/15 px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
+            />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 pt-1">
+          <button
+            id="saveConfigBtn"
+            type="button"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer"
+          >
+            💾 儲存並連線設定
+          </button>
+          <button
+            id="refreshParticipantsBtn"
+            type="button"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white/10 hover:bg-white/15 text-white border border-white/15 transition cursor-pointer"
+          >
+            🔄 重新讀取名單
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. Participants Overview -->
+      <div class="p-4 sm:p-5 rounded-2xl bg-black/30 border border-white/10 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-bold text-amber-300">
+              📋 已填寫夥伴名單（<span id="participantCount">0</span> 人）
+            </h3>
+            <p class="text-xs text-slate-400">可查看各夥伴的偏好與避雷；配對結果僅在寄信時封包送出，不在畫面上揭露。</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              id="addSampleParticipantBtn"
+              type="button"
+              class="px-3 py-1.5 rounded-xl text-xs font-medium bg-white/10 hover:bg-white/15 text-emerald-200 border border-white/10 transition cursor-pointer"
+            >
+              + 新增測試名單
+            </button>
+            <button
+              id="clearAllDataBtn"
+              type="button"
+              class="px-3 py-1.5 rounded-xl text-xs font-medium bg-rose-950/70 hover:bg-rose-900 text-rose-200 border border-rose-500/30 transition cursor-pointer"
+            >
+              清空名單
+            </button>
+          </div>
+        </div>
+
+        <div id="participantsList" class="space-y-2.5 max-h-80 overflow-y-auto pr-1">
+          <p class="text-xs text-slate-400 py-4 text-center">目前尚無參加者資料。</p>
+        </div>
+      </div>
+
+      <!-- 3. Blind Pairing & Automated Email Dispatch -->
+      <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-red-950/55 to-emerald-950/55 border border-amber-300/25 space-y-4">
+        <div>
+          <h3 class="text-base font-bold text-amber-300">🎲 盲抽配對與一鍵寄出秘密通知信</h3>
+          <p class="text-xs text-emerald-100/80 mt-1">
+            至少需要 <strong>2 位</strong>參加者才能進行錯位配對（每人不會抽到自己）。產生配對後，系統會保留在記憶體中供寄信使用，但<strong>不會在畫面印出誰抽到誰</strong>。
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <button
+            id="runBlindPairingBtn"
+            type="button"
+            class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-lg transition cursor-pointer"
+          >
+            🎲 執行盲抽配對
+          </button>
+          <button
+            id="sendAllEmailsBtn"
+            type="button"
+            class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg transition cursor-pointer"
+          >
+            ✉️ 批次寄出所有秘密通知信
+          </button>
+        </div>
+
+        <div id="blindStatusBox" class="p-3.5 rounded-xl bg-black/40 border border-white/10 text-xs text-emerald-100 space-y-1">
+          <div>配對狀態：<span id="pairingStatusText" class="font-semibold text-amber-300">尚未執行盲抽</span></div>
+          <div>寄信進度：<span id="emailProgressText" class="font-semibold text-slate-200">0 / 0 封已寄出</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Password Modal for Host Backend -->
+  <div id="passwordModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm px-4">
+    <div class="w-full max-w-sm rounded-3xl bg-slate-900 border border-amber-400/35 p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+          <span>🎅</span>
+          <span>聖誕老人秘密驗證</span>
+        </h3>
+        <button id="closePasswordModalBtn" type="button" class="text-slate-400 hover:text-white text-sm px-2 py-1">✕</button>
+      </div>
+
+      <p class="text-xs text-slate-300 leading-relaxed">
+        請輸入主辦人通行密碼以進入後台管理。<br />
+        <span class="text-amber-300/80">提示：聖誕夜密碼扣掉 13 天（1225 → 秘密暗號）</span>
+      </p>
+
+      <div>
+        <input
+          id="adminPasswordInput"
+          type="password"
+          inputmode="numeric"
+          placeholder="輸入 4 位數密碼"
+          class="w-full rounded-xl bg-black/50 border border-white/15 px-4 py-3 text-center text-base tracking-widest text-white placeholder:text-slate-500 placeholder:tracking-normal focus:outline-none focus:border-amber-400"
+        />
+        <p id="passwordErrorMsg" class="text-xs text-rose-400 mt-1.5 hidden">密碼不正確，請再試一次。</p>
+      </div>
+
+      <div class="flex items-center gap-2 pt-1">
+        <button
+          id="cancelPasswordBtn"
+          type="button"
+          class="flex-1 py-2.5 rounded-xl text-sm font-medium bg-white/10 hover:bg-white/15 text-slate-200 transition cursor-pointer"
+        >
+          取消
+        </button>
+        <button
+          id="confirmPasswordBtn"
+          type="button"
+          class="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-amber-400 hover:bg-amber-300 text-slate-950 transition cursor-pointer"
+        >
+          解鎖後台
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Modular SDK + App Logic -->
+  <script type="module">
+    import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      getDocs,
+      deleteDoc,
+      doc
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const state = {
+      currentStep: 1,
+      totalSteps: 5,
+      selectedTimeSlots: ["12/12 晚上 19:30", "12/18 晚上 19:30"],
+      customTimeSlots: [
+        "12/12 下午 14:30",
+        "12/12 晚上 19:30",
+        "12/18 下午 14:30",
+        "12/18 晚上 19:30"
+      ],
+      selectedBudget: "NT$ 500 左右",
+      selectedThemes: ["暖心冬日小物"],
+      dislikeText: "",
+      participantName: "",
+      participantEmail: "",
+
+      config: {
+        firebaseRaw: "",
+        emailjsServiceId: "",
+        emailjsTemplateId: "",
+        emailjsPublicKey: "",
+        finalTime: "",
+        finalBudget: "",
+        finalTheme: ""
+      },
+
+      db: null,
+      firestoreReady: false,
+      participants: [],
+      localParticipants: [],
+
+      blindPairings: [],
+      sentCount: 0
+    };
+
+    const BUDGET_OPTIONS = [
+      { label: "NT$ 300 輕巧驚喜", desc: "像冬日熱可可一樣剛好的小確幸" },
+      { label: "NT$ 500 左右", desc: "最經典的聖誕交換禮物甜蜜點" },
+      { label: "NT$ 800～1,000", desc: "更有質感與收藏價值的用心好禮" },
+      { label: "NT$ 1,000 以上", desc: "豪華聖誕大禮，讓人一眼驚呼" }
+    ];
+
+    const THEME_OPTIONS = [
+      { label: "暖心冬日小物", desc: "毛毯、保溫杯、香氛蠟燭、手套" },
+      { label: "療癒美食點心", desc: "精品茶包、手作餅乾、異國零食" },
+      { label: "實用生活選物", desc: "質感文具、3C配件、居家收納" },
+      { label: "趣味創意驚喜", desc: "桌遊派對、復古小物、腦洞好物" }
+    ];
+
+    const STEP_TITLES = {
+      1: "第 1 / 5 題・聚會時空頻率",
+      2: "第 2 / 5 題・驚喜預算區間",
+      3: "第 3 / 5 題・冬夜禮物主題",
+      4: "第 4 / 5 題・絕對避雷筆記",
+      5: "第 5 / 5 題・秘密通知信箱"
+    };
+
+    function showToast(message, type = "info") {
+      const banner = document.getElementById("toastBanner");
+      const box = document.getElementById("toastBox");
+      const text = document.getElementById("toastText");
+
+      text.textContent = message;
+      box.className = "rounded-2xl px-4 py-3 text-sm font-medium shadow-2xl border flex items-center justify-between gap-3 ";
+      if (type === "error") {
+        box.className += "bg-rose-950/95 border-rose-400/50 text-rose-100";
+      } else if (type === "success") {
+        box.className += "bg-emerald-950/95 border-emerald-400/50 text-emerald-100";
+      } else {
+        box.className += "bg-slate-900/95 border-amber-400/40 text-amber-100";
+      }
+
+      banner.classList.remove("hidden");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        banner.classList.add("hidden");
+      }, 3800);
+    }
+
+    document.getElementById("toastCloseBtn").addEventListener("click", () => {
+      document.getElementById("toastBanner").classList.add("hidden");
+    });
+
+    function createSnowflakes() {
+      const layer = document.getElementById("snowLayer");
+      if (!layer) return;
+      const count = 22;
+      for (let i = 0; i < count; i++) {
+        const dot = document.createElement("div");
+        dot.className = "snow-dot";
+        const size = 3 + (i % 4);
+        dot.style.width = `${size}px`;
+        dot.style.height = `${size}px`;
+        dot.style.left = `${(i * 4.7) % 100}%`;
+        dot.style.animationDuration = `${7 + (i % 6)}s`;
+        dot.style.animationDelay = `${(i % 5) * -1.4}s`;
+        layer.appendChild(dot);
+      }
+    }
+
+    function renderTimeSlots() {
+      const container = document.getElementById("timeSlotList");
+      container.innerHTML = "";
+      state.customTimeSlots.forEach((slot) => {
+        const isSelected = state.selectedTimeSlots.includes(slot);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `option-pill text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm cursor-pointer ${
+          isSelected
+            ? "selected"
+            : "bg-white/5 border-white/15 text-slate-200 hover:bg-white/10"
+        }`;
+        btn.textContent = `${isSelected ? "✓ " : "🕒 "}${slot}`;
+        btn.addEventListener("click", () => {
+          if (state.selectedTimeSlots.includes(slot)) {
+            state.selectedTimeSlots = state.selectedTimeSlots.filter((item) => item !== slot);
+          } else {
+            state.selectedTimeSlots.push(slot);
+          }
+          renderTimeSlots();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderBudgetOptions() {
+      const container = document.getElementById("budgetOptions");
+      container.innerHTML = "";
+      BUDGET_OPTIONS.forEach((item) => {
+        const isSelected = state.selectedBudget === item.label;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `option-pill text-left p-4 rounded-2xl border cursor-pointer ${
+          isSelected
+            ? "selected"
+            : "bg-white/5 border-white/15 text-slate-200 hover:bg-white/10"
+        }`;
+        btn.innerHTML = `
+          <div class="font-semibold text-sm">${item.label}</div>
+          <div class="text-xs opacity-80 mt-1">${item.desc}</div>
+        `;
+        btn.addEventListener("click", () => {
+          state.selectedBudget = item.label;
+          renderBudgetOptions();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderThemeOptions() {
+      const container = document.getElementById("themeOptions");
+      container.innerHTML = "";
+      THEME_OPTIONS.forEach((item) => {
+        const isSelected = state.selectedThemes.includes(item.label);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `option-pill text-left p-4 rounded-2xl border cursor-pointer ${
+          isSelected
+            ? "selected"
+            : "bg-white/5 border-white/15 text-slate-200 hover:bg-white/10"
+        }`;
+        btn.innerHTML = `
+          <div class="font-semibold text-sm">${isSelected ? "★ " : ""}${item.label}</div>
+          <div class="text-xs opacity-80 mt-1">${item.desc}</div>
+        `;
+        btn.addEventListener("click", () => {
+          if (state.selectedThemes.includes(item.label)) {
+            state.selectedThemes = state.selectedThemes.filter((t) => t !== item.label);
+          } else {
+            if (state.selectedThemes.length >= 2) {
+              state.selectedThemes.shift();
+            }
+            state.selectedThemes.push(item.label);
+          }
+          renderThemeOptions();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function updateStepUI() {
+      document.querySelectorAll(".quiz-step").forEach((el, idx) => {
+        el.classList.toggle("hidden", idx + 1 !== state.currentStep);
+      });
+
+      const pct = Math.round((state.currentStep / state.totalSteps) * 100);
+      document.getElementById("stepLabel").textContent = STEP_TITLES[state.currentStep];
+      document.getElementById("stepPercent").textContent = `${pct}%`;
+      document.getElementById("progressBar").style.width = `${pct}%`;
+
+      const prevBtn = document.getElementById("prevStepBtn");
+      const nextBtn = document.getElementById("nextStepBtn");
+      const submitBtn = document.getElementById("submitSurveyBtn");
+
+      prevBtn.disabled = state.currentStep === 1;
+      if (state.currentStep < state.totalSteps) {
+        nextBtn.classList.remove("hidden");
+        submitBtn.classList.add("hidden");
+      } else {
+        nextBtn.classList.add("hidden");
+        submitBtn.classList.remove("hidden");
+      }
+    }
+
+    function validateStep(step) {
+      if (step === 1 && state.selectedTimeSlots.length === 0) {
+        showToast("請至少選擇或新增一個聚會時段喔！", "error");
+        return false;
+      }
+      if (step === 3 && state.selectedThemes.length === 0) {
+        showToast("請至少挑選 1 個偏好的禮物主題！", "error");
+        return false;
+      }
+      if (step === 5) {
+        const nameVal = document.getElementById("participantName").value.trim();
+        const emailVal = document.getElementById("participantEmail").value.trim();
+        if (!nameVal) {
+          showToast("請填寫你的暱稱或姓名！", "error");
+          return false;
+        }
+        if (!emailVal || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+          showToast("請填寫有效的電子信箱格式！", "error");
+          return false;
+        }
+        state.participantName = nameVal;
+        state.participantEmail = emailVal;
+      }
+      return true;
+    }
+
+    document.getElementById("addTimeSlotBtn").addEventListener("click", () => {
+      const input = document.getElementById("customTimeInput");
+      const val = input.value.trim();
+      if (!val) {
+        showToast("請先輸入自訂時段文字！", "error");
+        return;
+      }
+      if (!state.customTimeSlots.includes(val)) {
+        state.customTimeSlots.push(val);
+      }
+      if (!state.selectedTimeSlots.includes(val)) {
+        state.selectedTimeSlots.push(val);
+      }
+      input.value = "";
+      renderTimeSlots();
+      showToast(`已新增並勾選時段：${val}`, "success");
+    });
+
+    document.getElementById("prevStepBtn").addEventListener("click", () => {
+      if (state.currentStep > 1) {
+        state.currentStep -= 1;
+        updateStepUI();
+      }
+    });
+
+    document.getElementById("nextStepBtn").addEventListener("click", () => {
+      if (validateStep(state.currentStep) && state.currentStep < state.totalSteps) {
+        state.currentStep += 1;
+        updateStepUI();
+      }
+    });
+
+    // Firebase & Storage Helpers
+    function parseFirebaseConfig(raw) {
+      if (!raw || !raw.trim()) return null;
+      const trimmed = raw.trim();
+      try {
+        return JSON.parse(trimmed);
+      } catch (_) {
+        const objMatch = trimmed.match(/\{[\s\S]*\}/);
+        if (!objMatch) throw new Error("無法解析 Firebase Config 格式");
+        const jsonLike = objMatch[0]
+          .replace(/(\w+)\s*:/g, '"$1":')
+          .replace(/'/g, '"')
+          .replace(/,\s*}/g, "}");
+        return JSON.parse(jsonLike);
+      }
+    }
+
+    async function connectFirebaseIfConfigured(showFeedback = false) {
+      const raw = state.config.firebaseRaw.trim();
+      const badge = document.getElementById("cloudStatusBadge");
+
+      if (!raw) {
+        state.db = null;
+        state.firestoreReady = false;
+        badge.textContent = "● 本機暫存模式";
+        badge.className = "ml-1 inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-amber-900/70 text-amber-200";
+        return;
+      }
+
+      try {
+        const parsed = parseFirebaseConfig(raw);
+        if (!parsed || !parsed.apiKey || !parsed.projectId) {
+          throw new Error("缺少 apiKey 或 projectId");
+        }
+
+        for (const existingApp of getApps()) {
+          await deleteApp(existingApp);
+        }
+
+        const app = initializeApp(parsed);
+        const auth = getAuth(app);
+        await signInAnonymously(auth);
+        state.db = getFirestore(app);
+        state.firestoreReady = true;
+
+        badge.textContent = "● Firebase 已連線";
+        badge.className = "ml-1 inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-emerald-900/80 text-emerald-200";
+        if (showFeedback) {
+          showToast("Firebase 雲端資料庫連線成功！", "success");
+        }
+      } catch (err) {
+        state.db = null;
+        state.firestoreReady = false;
+        badge.textContent = "● 連線失敗（本機模式）";
+        badge.className = "ml-1 inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-rose-900/80 text-rose-200";
+        if (showFeedback) {
+          showToast(`Firebase 連線失敗：${err.message}`, "error");
+        }
+      }
+    }
+
+    async function saveParticipantRecord(record) {
+      if (state.firestoreReady && state.db) {
+        const docRef = await addDoc(collection(state.db, "xmas_participants"), record);
+        return { ...record, id: docRef.id };
+      }
+      const localItem = { ...record, id: `local_${Date.now()}_${Math.random().toString(36).slice(2, 7)}` };
+      state.localParticipants.push(localItem);
+      return localItem;
+    }
+
+    async function loadParticipants() {
+      if (state.firestoreReady && state.db) {
+        const snap = await getDocs(collection(state.db, "xmas_participants"));
+        const list = [];
+        snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+        list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+        state.participants = list;
+      } else {
+        state.participants = [...state.localParticipants];
+      }
+      renderParticipantsAdminList();
+    }
+
+    async function clearAllParticipants() {
+      if (state.firestoreReady && state.db) {
+        const snap = await getDocs(collection(state.db, "xmas_participants"));
+        const deletes = [];
+        snap.forEach((d) => deletes.push(deleteDoc(doc(state.db, "xmas_participants", d.id))));
+        await Promise.all(deletes);
+      }
+      state.localParticipants = [];
+      state.participants = [];
+      state.blindPairings = [];
+      state.sentCount = 0;
+      document.getElementById("pairingStatusText").textContent = "尚未執行盲抽";
+      document.getElementById("emailProgressText").textContent = "0 / 0 封已寄出";
+      renderParticipantsAdminList();
+    }
+
+    document.getElementById("submitSurveyBtn").addEventListener("click", async () => {
+      if (!validateStep(5)) return;
+
+      state.dislikeText = document.getElementById("dislikeInput").value.trim();
+      const record = {
+        name: state.participantName,
+        email: state.participantEmail,
+        timeSlots: [...state.selectedTimeSlots],
+        budget: state.selectedBudget,
+        themes: [...state.selectedThemes],
+        dislikes: state.dislikeText || "無特別避雷",
+        createdAt: Date.now()
+      };
+
+      try {
+        await saveParticipantRecord(record);
+        document.querySelectorAll(".quiz-step").forEach((el) => el.classList.add("hidden"));
+        document.getElementById("surveyNavButtons").classList.add("hidden");
+        document.getElementById("surveyComplete").classList.remove("hidden");
+
+        document.getElementById("submittedSummaryBox").innerHTML = `
+          <div><strong>暱稱：</strong>${escapeHtml(record.name)}</div>
+          <div><strong>信箱：</strong>${escapeHtml(record.email)}</div>
+          <div><strong>聚會時段：</strong>${escapeHtml(record.timeSlots.join("、"))}</div>
+          <div><strong>預算區間：</strong>${escapeHtml(record.budget)}</div>
+          <div><strong>禮物主題：</strong>${escapeHtml(record.themes.join("、"))}</div>
+          <div><strong>🚫 絕對不要：</strong>${escapeHtml(record.dislikes)}</div>
+        `;
+        showToast("你的聖誕禮物檔案已成功封印！", "success");
+      } catch (err) {
+        showToast(`提交失敗：${err.message}`, "error");
+      }
+    });
+
+    document.getElementById("fillAnotherBtn").addEventListener("click", () => {
+      state.currentStep = 1;
+      state.dislikeText = "";
+      state.participantName = "";
+      state.participantEmail = "";
+      document.getElementById("dislikeInput").value = "";
+      document.getElementById("participantName").value = "";
+      document.getElementById("participantEmail").value = "";
+      document.getElementById("surveyComplete").classList.add("hidden");
+      document.getElementById("surveyNavButtons").classList.remove("hidden");
+      updateStepUI();
+    });
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Password Modal Logic (Password: 1212)
+    const passwordModal = document.getElementById("passwordModal");
+    const adminPasswordInput = document.getElementById("adminPasswordInput");
+    const passwordErrorMsg = document.getElementById("passwordErrorMsg");
+
+    function openPasswordModal() {
+      adminPasswordInput.value = "";
+      passwordErrorMsg.classList.add("hidden");
+      passwordModal.classList.remove("hidden");
+      passwordModal.classList.add("flex");
+      setTimeout(() => adminPasswordInput.focus(), 50);
+    }
+
+    function closePasswordModal() {
+      passwordModal.classList.add("hidden");
+      passwordModal.classList.remove("flex");
+    }
+
+    document.getElementById("santaTriggerBtn").addEventListener("click", openPasswordModal);
+    document.getElementById("closePasswordModalBtn").addEventListener("click", closePasswordModal);
+    document.getElementById("cancelPasswordBtn").addEventListener("click", closePasswordModal);
+
+    async function verifyAdminPassword() {
+      if (adminPasswordInput.value.trim() === "1212") {
+        closePasswordModal();
+        document.getElementById("surveySection").classList.add("hidden");
+        document.getElementById("adminSection").classList.remove("hidden");
+        syncConfigInputsFromState();
+        await loadParticipants();
+        showToast("已解鎖主辦人盲抽控制台", "success");
+      } else {
+        passwordErrorMsg.classList.remove("hidden");
+      }
+    }
+
+    document.getElementById("confirmPasswordBtn").addEventListener("click", verifyAdminPassword);
+    adminPasswordInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") verifyAdminPassword();
+    });
+
+    document.getElementById("exitAdminBtn").addEventListener("click", () => {
+      document.getElementById("adminSection").classList.add("hidden");
+      document.getElementById("surveySection").classList.remove("hidden");
+    });
+
+    function syncConfigInputsFromState() {
+      document.getElementById("firebaseConfigInput").value = state.config.firebaseRaw;
+      document.getElementById("emailjsServiceId").value = state.config.emailjsServiceId;
+      document.getElementById("emailjsTemplateId").value = state.config.emailjsTemplateId;
+      document.getElementById("emailjsPublicKey").value = state.config.emailjsPublicKey;
+      document.getElementById("finalTimeInput").value = state.config.finalTime;
+      document.getElementById("finalBudgetInput").value = state.config.finalBudget;
+      document.getElementById("finalThemeInput").value = state.config.finalTheme;
+    }
+
+    document.getElementById("saveConfigBtn").addEventListener("click", async () => {
+      state.config.firebaseRaw = document.getElementById("firebaseConfigInput").value.trim();
+      state.config.emailjsServiceId = document.getElementById("emailjsServiceId").value.trim();
+      state.config.emailjsTemplateId = document.getElementById("emailjsTemplateId").value.trim();
+      state.config.emailjsPublicKey = document.getElementById("emailjsPublicKey").value.trim();
+      state.config.finalTime = document.getElementById("finalTimeInput").value.trim();
+      state.config.finalBudget = document.getElementById("finalBudgetInput").value.trim();
+      state.config.finalTheme = document.getElementById("finalThemeInput").value.trim();
+
+      if (state.config.emailjsPublicKey && window.emailjs) {
+        window.emailjs.init({ publicKey: state.config.emailjsPublicKey });
+      }
+
+      await connectFirebaseIfConfigured(true);
+      await loadParticipants();
+    });
+
+    document.getElementById("refreshParticipantsBtn").addEventListener("click", async () => {
+      await loadParticipants();
+      showToast("已重新讀取參加者名單", "info");
+    });
+
+    document.getElementById("addSampleParticipantBtn").addEventListener("click", async () => {
+      const idx = state.participants.length + 1;
+      const sample = {
+        name: `夥伴_${idx}`,
+        email: `partner${idx}@example.com`,
+        timeSlots: ["12/12 晚上 19:30", "12/18 晚上 19:30"],
+        budget: "NT$ 500 左右",
+        themes: ["暖心冬日小物"],
+        dislikes: "不要玩偶、不要整人玩具",
+        createdAt: Date.now() + idx
+      };
+      await saveParticipantRecord(sample);
+      await loadParticipants();
+      showToast(`已新增測試名單：${sample.name}`, "success");
+    });
+
+    document.getElementById("clearAllDataBtn").addEventListener("click", async () => {
+      await clearAllParticipants();
+      showToast("已清空所有參加者與抽籤紀錄", "info");
+    });
+
+    function renderParticipantsAdminList() {
+      const listEl = document.getElementById("participantsList");
+      const countEl = document.getElementById("participantCount");
+      countEl.textContent = String(state.participants.length);
+
+      if (state.participants.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">目前尚無參加者資料。</p>`;
+        return;
+      }
+
+      listEl.innerHTML = state.participants
+        .map(
+          (p, index) => `
+          <div class="p-3.5 rounded-2xl bg-slate-950/65 border border-white/10 text-xs space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-amber-200 text-sm">#${index + 1} ${escapeHtml(p.name)}</span>
+              <span class="text-slate-400">${escapeHtml(p.email)}</span>
+            </div>
+            <div class="text-emerald-100/80">時段：${escapeHtml((p.timeSlots || []).join("、"))}</div>
+            <div class="text-emerald-100/80">預算：${escapeHtml(p.budget || "")}｜主題：${escapeHtml((p.themes || []).join("、"))}</div>
+            <div class="text-rose-200/90">🚫 絕對不要：${escapeHtml(p.dislikes || "無特別避雷")}</div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function generateDerangement(list) {
+      const n = list.length;
+      if (n < 2) return null;
+      const indices = list.map((_, i) => i);
+
+      for (let attempt = 0; attempt < 200; attempt++) {
+        const shuffled = [...indices];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        const valid = shuffled.every((targetIdx, giverIdx) => targetIdx !== giverIdx);
+        if (valid) {
+          return shuffled.map((targetIdx, giverIdx) => ({
+            giver: list[giverIdx],
+            receiver: list[targetIdx]
+          }));
+        }
+      }
+
+      return indices.map((_, giverIdx) => ({
+        giver: list[giverIdx],
+        receiver: list[(giverIdx + 1) % n]
+      }));
+    }
+
+    document.getElementById("runBlindPairingBtn").addEventListener("click", () => {
+      if (state.participants.length < 2) {
+        showToast("至少需要 2 位參加者才能執行盲抽配對！", "error");
+        return;
+      }
+      state.blindPairings = generateDerangement(state.participants);
+      state.sentCount = 0;
+      document.getElementById("pairingStatusText").textContent =
+        `已完成 ${state.blindPairings.length} 組錯位盲抽（結果已保密封存，畫面不顯示配對）`;
+      document.getElementById("emailProgressText").textContent =
+        `0 / ${state.blindPairings.length} 封已寄出`;
+      showToast("盲抽配對完成！配對結果已保密，可開始批次寄信。", "success");
+    });
+
+    document.getElementById("sendAllEmailsBtn").addEventListener("click", async () => {
+      if (!state.blindPairings || state.blindPairings.length === 0) {
+        showToast("請先點擊「執行盲抽配對」產生配對！", "error");
+        return;
+      }
+
+      const serviceId = document.getElementById("emailjsServiceId").value.trim() || state.config.emailjsServiceId;
+      const templateId = document.getElementById("emailjsTemplateId").value.trim() || state.config.emailjsTemplateId;
+      const publicKey = document.getElementById("emailjsPublicKey").value.trim() || state.config.emailjsPublicKey;
+
+      if (!serviceId || !templateId || !publicKey) {
+        showToast("請先填寫完整的 EmailJS Service ID、Template ID 與 Public Key！", "error");
+        return;
+      }
+
+      if (!window.emailjs) {
+        showToast("EmailJS SDK 尚未載入完成，請稍後再試。", "error");
+        return;
+      }
+
+      window.emailjs.init({ publicKey });
+
+      const finalTime = document.getElementById("finalTimeInput").value.trim() || "待主辦人公布";
+      const finalBudget = document.getElementById("finalBudgetInput").value.trim() || "依測驗共識";
+      const finalTheme = document.getElementById("finalThemeInput").value.trim() || "自由發揮";
+
+      let successCount = 0;
+      for (const pair of state.blindPairings) {
+        const templateParams = {
+          to_name: pair.giver.name,
+          to_email: pair.giver.email,
+          target_name: pair.receiver.name,
+          target_dislikes: pair.receiver.dislikes || "無特別避雷",
+          target_budget: pair.receiver.budget || "",
+          target_themes: (pair.receiver.themes || []).join("、"),
+          final_time: finalTime,
+          final_budget: finalBudget,
+          final_theme: finalTheme
+        };
+
+        try {
+          await window.emailjs.send(serviceId, templateId, templateParams);
+          successCount += 1;
+          state.sentCount = successCount;
+          document.getElementById("emailProgressText").textContent =
+            `${successCount} / ${state.blindPairings.length} 封已寄出`;
+        } catch (err) {
+          showToast(`寄給 ${pair.giver.name} 失敗：${err?.text || err?.message || "未知錯誤"}`, "error");
+        }
+      }
+
+      if (successCount === state.blindPairings.length) {
+        showToast(`全部 ${successCount} 封秘密通知信已順利寄出！`, "success");
+      }
+    });
+
+    createSnowflakes();
+    renderTimeSlots();
+    renderBudgetOptions();
+    renderThemeOptions();
+    updateStepUI();
+  </script>
+</body>
+</html>
