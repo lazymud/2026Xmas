@@ -422,7 +422,7 @@
             <input
               id="finalTimeInput"
               type="text"
-              placeholder="例如：12/12 19:30 或 12/18 19:30"
+              placeholder="例如：12/12 20:00 或 12/18 21:00"
               class="w-full rounded-xl bg-slate-950/80 border border-white/15 px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
             />
           </div>
@@ -594,12 +594,11 @@
     const state = {
       currentStep: 1,
       totalSteps: 5,
-      selectedTimeSlots: ["12/12 晚上 19:30", "12/18 晚上 19:30"],
+      selectedTimeSlots: ["12/12 晚上 20:00", "12/18 晚上 21:00"],
       customTimeSlots: [
-        "12/12 下午 14:30",
-        "12/12 晚上 19:30",
-        "12/18 下午 14:30",
-        "12/18 晚上 19:30"
+        "12/12 下午 16:00",
+        "12/12 晚上 20:00",
+        "12/18 晚上 21:00"
       ],
       selectedBudget: "NT$ 500 左右",
       selectedThemes: ["暖心冬日小物"],
@@ -1090,7 +1089,7 @@
       const sample = {
         name: `夥伴_${idx}`,
         email: `partner${idx}@example.com`,
-        timeSlots: ["12/12 晚上 19:30", "12/18 晚上 19:30"],
+        timeSlots: ["12/12 晚上 20:00", "12/18 晚上 21:00"],
         budget: "NT$ 500 左右",
         themes: ["暖心冬日小物"],
         dislikes: "不要玩偶、不要整人玩具",
